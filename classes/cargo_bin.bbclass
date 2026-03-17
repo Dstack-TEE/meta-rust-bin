@@ -106,7 +106,9 @@ cargo_bin_do_compile() {
     export PKG_CONFIG_ALLOW_CROSS="1"
     export LDFLAGS=""
     export RUSTFLAGS="${RUSTFLAGS}"
-    export SSH_AUTH_SOCK="${SSH_AUTH_SOCK}"
+    # Avoid baking volatile ssh-agent socket paths (e.g. /tmp/ssh-XXXX/agent.NNN)
+    # into the task's parsed metadata; expand this only at shell runtime.
+    export SSH_AUTH_SOCK="$SSH_AUTH_SOCK"
 
     # This "DO_NOT_USE_THIS" option of cargo is currently the only way to
     # configure a different linker for host and target builds when RUST_BUILD ==
@@ -132,6 +134,8 @@ cargo_bin_do_compile() {
     bbnote cargo build ${CARGO_BUILD_FLAGS}
     cargo build ${CARGO_BUILD_FLAGS}
 }
+
+cargo_bin_do_compile[vardepsexclude] += "SSH_AUTH_SOCK"
 
 cargo_bin_do_install() {
     local files_installed=""
